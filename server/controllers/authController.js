@@ -168,3 +168,45 @@ exports.updateProfile = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
+exports.clerkSync = async (req, res) => {
+  try {
+    const { name, email, role } = req.body;
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    let user = await User.findOne({
+      where: where(fn("lower", col("email")), normalizedEmail),
+    });
+
+    if (!user) {
+      user = await User.create({
+        name: name || email.split("@")[0],
+        email: normalizedEmail,
+        password: "clerk_managed_password",
+        role: role || "customer",
+      });
+    } else {
+      let updated = false;
+      if (name && user.name !== name) {
+        user.name = name;
+        updated = true;
+      }
+      if (updated) {
+        await user.save();
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+

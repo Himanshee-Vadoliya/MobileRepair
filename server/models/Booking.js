@@ -30,6 +30,10 @@ const Booking = sequelize.define("mr_bookings", {
     type: DataTypes.INTEGER,
     allowNull: true,
   },
+  confirmation: {
+    type: DataTypes.TINYINT,
+    allowNull: true,
+  },
 
   deviceModelId: {
     type: DataTypes.INTEGER,

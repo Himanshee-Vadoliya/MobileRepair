@@ -3,6 +3,7 @@ const Booking = require("../models/Booking");
 const Service = require("../models/service");
 const User = require("../models/User");
 const DeviceModel = require("../models/DeviceModel");
+const BookingTrack = require("../models/BookingTrack");
 const { sendMail, isConfigured } = require("../utils/mailer");
 
 exports.createBooking = async (req, res) => {
@@ -16,6 +17,14 @@ exports.createBooking = async (req, res) => {
       serviceId,
       userId,
       image: req.file ? req.file.filename : null,
+    });
+
+    // Create initial booking track record
+    await BookingTrack.create({
+      BookingID: booking.id,
+      Status: "Pending",
+      Remarks: "Booking received and pending approval.",
+      UpdatedAt: new Date(),
     });
 
     const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
@@ -57,6 +66,33 @@ exports.getBookingById = async (req, res) => {
   } catch (err) {
     res.status(500).json({
       success: false,
+      error: err.message,
+    });
+  }
+};
+exports.updateConfirmBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findByPk(req.params.id);
+
+    if (!booking) {
+      return res.status(404).json({
+        message: "Booking not found",
+      });
+    }
+
+    const { confirmation } = req.body;
+    booking.confirmation = confirmation !== undefined ? confirmation : 1;
+    if (booking.confirmation === 2) {
+      booking.status = "Cancelled";
+    }
+    await booking.save();
+    res.json({
+      success: true,
+      message: `Booking confirmation status updated to ${booking.confirmation}`,
+      data: booking,
+    });
+  } catch (err) {
+    res.status(500).json({
       error: err.message,
     });
   }
@@ -152,8 +188,17 @@ exports.updateBookingPrice = async (req, res) => {
     }
 
     booking.estimated_cost = req.body.estimated_cost;
+    booking.status = "Completed";
 
     await booking.save();
+
+    // Create a new tracking status record
+    await BookingTrack.create({
+      BookingID: booking.id,
+      Status: "Completed",
+      Remarks: `Estimated cost updated to ₹${req.body.estimated_cost}. Estimate is pending customer confirmation.`,
+      UpdatedAt: new Date(),
+    });
 
     res.json({
       success: true,
@@ -186,6 +231,14 @@ exports.updateBookingStatus = async (req, res) => {
     booking.status = req.body.status;
 
     await booking.save();
+
+    // Create a new tracking status record
+    await BookingTrack.create({
+      BookingID: booking.id,
+      Status: req.body.status,
+      Remarks: `Status updated to ${req.body.status}.`,
+      UpdatedAt: new Date(),
+    });
 
     // send email notification when status changes and user has email
     if (isConfigured && booking.mr_user?.email) {

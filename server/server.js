@@ -9,18 +9,26 @@ const serviceRoutes = require("./routes/serviceRoute");
 const brandRoutes = require("./routes/brandRoutes");
 const modelRoutes = require("./routes/modelRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
+const bookingTrackRoutes = require("./routes/bookingTrackRoutes");
+const webhookRoutes = require("./routes/webhookRoutes");
 
 const app = express();
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf;
+  }
+}));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/brands", brandRoutes);
 app.use("/api/models", modelRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/bookingtracks", bookingTrackRoutes);
+app.use("/api/webhooks", webhookRoutes);
 
 app.get("/api/metadata/:page", (req, res) => {
   const { page } = req.params;

@@ -42,6 +42,6 @@ exports.bookingStatusValidation = [
   body("status")
     .notEmpty()
     .withMessage("Status is required")
-    .isIn(["Pending", "Accepted", "Rejected"])
+    .isIn(["Pending", "In Progress", "Completed", "Cancelled"])
     .withMessage("Invalid status value"),
 ];

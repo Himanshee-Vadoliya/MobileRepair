@@ -7,6 +7,7 @@ const {
   getUsers,
   profile,
   updateProfile,
+  clerkSync,
 } = require("../controllers/authController");
 const {
   registerValidation,
@@ -17,7 +18,9 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 router.post("/register", registerValidation, validate, register);
 router.post("/login", loginValidation, validate, login);
+router.post("/clerk-sync", clerkSync);
 router.get("/dashboard", getUsers);
+
 router.get("/profile", authMiddleware, profile);
 router.put("/profile", authMiddleware, updateProfile);
 

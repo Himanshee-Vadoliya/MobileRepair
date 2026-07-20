@@ -4,7 +4,9 @@ const router = express.Router();
 const {
   createBooking,
   getBookings,
+  updateConfirmBooking,
   updateBookingStatus,
+  updateBookingPrice,
   deleteBooking,
   getBookingById,
 } = require("../controllers/bookingController");
@@ -24,6 +26,8 @@ router.post(
   createBooking,
 );
 router.put("/:id", bookingStatusValidation, validate, updateBookingStatus);
+router.put("/:id/cost", updateBookingPrice);
+router.put("/confirm/:id", updateConfirmBooking);
 router.delete("/:id", deleteBooking);
 router.get("/:id", getBookingById);
 module.exports = router;
